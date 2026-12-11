@@ -41,6 +41,8 @@ CABLE_HALF = 11.5    # half width of the cable passage
 CABLE_TOP = -64.0
 
 BASE_TOP = -90.0
+LEAN_UPRIGHT = 0.1806   # dx/dz of the frame upright
+SLOT_LEAN = 0.1818      # dx/dz of the slots in the upright (measured on the walls)
 
 
 def load_source():
@@ -228,9 +230,57 @@ def back_hole():
     return prism_x(arch(), -70, -27)
 
 
+def clean_slot_ends(model):
+    """Ends of the slots in the frame, redrawn as clean semicircles.
+
+    The original mesh has them as coarse polygons with a small kink where the arc meets the
+    straight wall. The end at the tip of the arm is clean and serves as the pattern (radius 4,
+    slot 8 wide); the others are filled and cut again in the same way.
+    """
+    lean = SLOT_LEAN
+    ends = [((-4.00, 100.00), (-1.0, 0.0)),         # arm slot, end towards the corner of the frame
+            ((-15.71, 90.21), (lean, 1.0)),         # long slot in the upright, top
+            ((-29.64, 13.59), (-lean, -1.0)),       # long slot in the upright, bottom
+            ((-32.50, -2.13), (lean, 1.0)),         # short slot in the upright, top
+            ]
+    r = 4.0
+    for c, a in ends:
+        a = np.array(a) / np.hypot(*a)
+        n = np.array([-a[1], a[0]])
+        c = np.array(c)
+        fill = Point(c).buffer(r + 1.3, quad_segs=32).intersection(
+            Polygon([tuple(c + n * 20), tuple(c - n * 20), tuple(c - n * 20 + a * 20), tuple(c + n * 20 + a * 20)]))
+        model = model + tapered_prism_y(fill) - prism_y(Point(c).buffer(r, quad_segs=32), -60, 60)
+    # bottom of the short slot in the upright: it was a bulb ending 0.3 mm below the floor of the
+    # cable tunnel; now the slot is lengthened so that its end lies fully under the tunnel floor
+    c0, c1 = np.array((-47.80, -86.30)), np.array((-48.47, -90.00))
+    up = np.array((SLOT_LEAN, 1.0)) / np.hypot(SLOT_LEAN, 1.0)
+    top = c0 + up * 8.0          # the old bulb flared out above its centre too, redo the wall up to here
+    fill = LineString([tuple(top), tuple(c1)]).buffer(r + 1.3, quad_segs=32)
+    cut = LineString([tuple(top + up * 8.0), tuple(c1)]).buffer(r, quad_segs=32)   # reaches past the fill, so no plug is left
+    model = model + tapered_prism_y(fill) - prism_y(cut, -60, 60)
+
+    # left end of the slot in the base: the wall had a bump above the straight line
+    fill = box(-46.0, -104.0, -32.0, -94.5)
+    cut = unary_union([box(-39.1, -104.0, -28.0, -96.0), Point(-39.1, -100.0).buffer(r, quad_segs=32)])
+    model = model + tapered_prism_y(fill) - prism_y(cut, -60, 60)
+    return model
+
+
+def tapered_prism_y(shape):
+    """Prism through the whole width of the frame, ending exactly on its tapered sides."""
+    w = 40.0
+    m = to_trimesh(prism_y(shape, -w, w))
+    v = m.vertices.copy()
+    half = HALF_WIDTH_80 - (v[:, 2] + 80) * TAPER - 0.01     # a hair inside, no coplanar faces
+    v[:, 1] -= np.sign(v[:, 1]) * (w - half)
+    return to_manifold(trimesh.Trimesh(v, m.faces, process=False))
+
+
 def main():
     body = load_source()
     model = remove_old_holder(body) - back_hole() + new_holder()
+    model = clean_slot_ends(model)
 
     pieces = sorted(model.decompose(), key=lambda m: -abs(m.volume()))
     print("pieces:", len(pieces), [round(m.volume(), 2) for m in pieces[:8]])
