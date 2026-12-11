@@ -35,33 +35,23 @@ LEDGE = 19.0         # room for the phone between rest and lip
 LIP = 5.75           # lip height above the ledge
 CABLE_HALF = 11.5    # half width of the cable passage
 CABLE_TOP = -64.0
+HOLE_BOTTOM = -79.0  # cable hole in the back of the frame, as wide as the passage
+HOLE_TOP = -57.0
 
 BASE_TOP = -90.0
 
 
 def load_source():
-    """Frame with the old holder, and the cable hole (negative part)."""
+    """Frame with the old holder, without the cable hole."""
     z = zipfile.ZipFile(SOURCE)
     ns = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
-
-    def matrix(text):
-        a = [float(x) for x in text.split()]
-        m = np.eye(4)
-        m[:3, :3] = np.array(a[:9]).reshape(3, 3).T
-        m[:3, 3] = a[9:]
-        return m
 
     meshes = {}
     for o in ET.fromstring(z.read("3D/Objects/object_1.model")).iter(ns + "object"):
         v = [[float(e.get(k)) for k in "xyz"] for e in o.iter(ns + "vertex")]
         f = [[int(e.get(k)) for k in ("v1", "v2", "v3")] for e in o.iter(ns + "triangle")]
         meshes[o.get("id")] = trimesh.Trimesh(v, f)
-    tr = {c.get("objectid"): matrix(c.get("transform"))
-          for c in ET.fromstring(z.read("3D/3dmodel.model")).iter(ns + "component")}
-    body = max(meshes["1"].split(only_watertight=False), key=lambda p: len(p.faces))
-    hole = meshes["2"]
-    hole.apply_transform(np.linalg.inv(tr["1"]) @ tr["2"])
-    return body, hole
+    return max(meshes["1"].split(only_watertight=False), key=lambda p: len(p.faces))
 
 
 def to_manifold(mesh):
@@ -200,10 +190,36 @@ def new_holder():
     return holder
 
 
+def back_hole():
+    """Cable hole in the frame upright, shaped like the cutouts in the holder.
+
+    It replaces the round hole of the original (a negative sphere in the 3MF).
+    """
+    shape = box(-CABLE_HALF, HOLE_BOTTOM, CABLE_HALF, HOLE_TOP).buffer(-6).buffer(6, quad_segs=24)
+    cut = prism_x(shape, -70, -29)
+    # round both mouths; the upright faces are slanted
+    outer = lambda z: -58.3 + (z + 86) * 0.184
+    inner = lambda z: -36.6 + (z + 81) * 0.1806
+    steps = 14
+    dx = EDGE_R / steps
+    for k in range(steps):
+        grow = EDGE_R - np.sqrt(EDGE_R ** 2 - (EDGE_R - (k + 0.5) * dx) ** 2)
+        if grow < 0.03:
+            continue
+        mouth = prism_x(shape.buffer(grow, quad_segs=24), -75 - 0.01 * k, -29 - 0.01 * k)
+        depth = (k + 1) * dx
+        behind = Polygon([(-80, -95), (outer(-95) + depth, -95),
+                          (outer(-40) + depth, -40), (-80, -40)])
+        front = Polygon([(inner(-95) - depth, -95), (-20, -95),
+                         (-20, -40), (inner(-40) - depth, -40)])
+        cut += mouth ^ prism_y(behind, -60, 60)
+        cut += mouth ^ prism_y(front, -60, 60)
+    return cut
+
+
 def main():
-    body, hole = load_source()
-    model = remove_old_holder(body) + new_holder()
-    model -= to_manifold(hole)
+    body = load_source()
+    model = remove_old_holder(body) - back_hole() + new_holder()
 
     pieces = sorted(model.decompose(), key=lambda m: -abs(m.volume()))
     print("pieces:", len(pieces), [round(m.volume(), 2) for m in pieces[:8]])
