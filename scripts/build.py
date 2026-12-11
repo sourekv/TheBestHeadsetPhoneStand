@@ -35,8 +35,6 @@ LEDGE = 19.0         # room for the phone between rest and lip
 LIP = 5.75           # lip height above the ledge
 CABLE_HALF = 11.5    # half width of the cable passage
 CABLE_TOP = -64.0
-HOLE_BOTTOM = -79.0  # cable hole in the back of the frame, as wide as the passage
-HOLE_TOP = -57.0
 
 BASE_TOP = -90.0
 
@@ -84,6 +82,12 @@ def prism_x(shape, x0, x1):
     """Extrude a (y, z) shape along X from x0 to x1."""
     m = cross_section(shape).extrude(x1 - x0)
     return m.transform([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, 0]])
+
+
+def arch():
+    """Cable opening with a round top and straight sides down to the base."""
+    full = box(-CABLE_HALF, BASE_TOP - 20, CABLE_HALF, CABLE_TOP).buffer(-6).buffer(6, quad_segs=24)
+    return full.intersection(box(-60, BASE_TOP - 0.002, 60, 0))
 
 
 def remove_old_holder(body):
@@ -194,27 +198,9 @@ def back_hole():
     """Cable hole in the frame upright, shaped like the cutouts in the holder.
 
     It replaces the round hole of the original (a negative sphere in the 3MF).
+    Sharp edges, like the openings in the holder legs.
     """
-    shape = box(-CABLE_HALF, HOLE_BOTTOM, CABLE_HALF, HOLE_TOP).buffer(-6).buffer(6, quad_segs=24)
-    cut = prism_x(shape, -70, -29)
-    # round both mouths; the upright faces are slanted
-    outer = lambda z: -58.3 + (z + 86) * 0.184
-    inner = lambda z: -36.6 + (z + 81) * 0.1806
-    steps = 14
-    dx = EDGE_R / steps
-    for k in range(steps):
-        grow = EDGE_R - np.sqrt(EDGE_R ** 2 - (EDGE_R - (k + 0.5) * dx) ** 2)
-        if grow < 0.03:
-            continue
-        mouth = prism_x(shape.buffer(grow, quad_segs=24), -75 - 0.01 * k, -29 - 0.01 * k)
-        depth = (k + 1) * dx
-        behind = Polygon([(-80, -95), (outer(-95) + depth, -95),
-                          (outer(-40) + depth, -40), (-80, -40)])
-        front = Polygon([(inner(-95) - depth, -95), (-20, -95),
-                         (-20, -40), (inner(-40) - depth, -40)])
-        cut += mouth ^ prism_y(behind, -60, 60)
-        cut += mouth ^ prism_y(front, -60, 60)
-    return cut
+    return prism_x(arch(), -70, -27)
 
 
 def main():

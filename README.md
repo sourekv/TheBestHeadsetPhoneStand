@@ -12,7 +12,7 @@ It is based on [The Best Headset Phone Stand](https://www.printables.com/model/9
 
 ### What is changed
 
-The headset frame is Helg's original, only the round cable hole in the back is replaced by a rounded rectangle matching the cutouts in the holder. The phone holder is redrawn to match the frame:
+The headset frame is Helg's original, only the round cable hole in the back is replaced by an arched opening down to the base, the same shape as the cutouts in the holder. The phone holder is redrawn to match the frame:
 
 - a 12 mm band with slots instead of a thin sheet (the frame band is 20 mm)
 - the round braces are gone
@@ -57,7 +57,7 @@ Vychází z modelu [The Best Headset Phone Stand](https://www.printables.com/mod
 
 ### Co je jinak
 
-Rám na sluchátka je Helgův původní, jen kulatou díru na kabel vzadu nahradil zaoblený obdélník ve stylu výřezů v držáku. Držák telefonu je překreslený, aby k rámu ladil:
+Rám na sluchátka je Helgův původní, jen kulatou díru na kabel vzadu nahradil otvor s obloukem nahoře a rovně až k podstavci, stejný jako výřezy v držáku. Držák telefonu je překreslený, aby k rámu ladil:
 
 - 12mm pás s drážkami místo tenkého plechu (pás rámu má 20 mm)
 - kruhové výztuhy zmizely
