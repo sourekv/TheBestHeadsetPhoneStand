@@ -1,0 +1,220 @@
+"""Rebuild the phone holder of Helg's stand as a thick band matching the frame.
+
+Reads original/the-best-headset-phone-stand.3mf (not in git, download it from
+Printables), keeps the headset frame, removes the thin phone holder and adds a
+new one. Writes output/headset-phone-stand.stl.
+
+Needs: pip install numpy trimesh manifold3d shapely
+
+Axes: X forward (the phone faces +X), Y width, Z up. Units mm.
+Original model: Helg (Helgaiden) and others, CC BY-NC-SA 4.0, see README.
+"""
+import pathlib
+import xml.etree.ElementTree as ET
+import zipfile
+
+import manifold3d as mf
+import numpy as np
+import trimesh
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "original" / "the-best-headset-phone-stand.3mf"
+OUTPUT = ROOT / "output" / "headset-phone-stand.stl"
+
+# new holder
+BAND = 12.0          # band thickness (the frame has 20)
+SLOT = 5.0           # slot width (the frame has 8)
+EDGE_R = 2.8         # rounding of the side edges
+CORNER_R = 3.0       # fillet in the inner corners of the profile
+LEAN = 0.354         # dx/dz of the phone rest, same as the original
+HALF_WIDTH_80 = 36.5 # half width at z = -80
+TAPER = 0.0875       # width change per mm of height, same as the frame
+LEDGE = 19.0         # room for the phone between rest and lip
+LIP = 5.75           # lip height above the ledge
+CABLE_HALF = 11.5    # half width of the cable passage
+CABLE_TOP = -64.0
+
+BASE_TOP = -90.0
+
+
+def load_source():
+    """Frame with the old holder, and the cable hole (negative part)."""
+    z = zipfile.ZipFile(SOURCE)
+    ns = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
+
+    def matrix(text):
+        a = [float(x) for x in text.split()]
+        m = np.eye(4)
+        m[:3, :3] = np.array(a[:9]).reshape(3, 3).T
+        m[:3, 3] = a[9:]
+        return m
+
+    meshes = {}
+    for o in ET.fromstring(z.read("3D/Objects/object_1.model")).iter(ns + "object"):
+        v = [[float(e.get(k)) for k in "xyz"] for e in o.iter(ns + "vertex")]
+        f = [[int(e.get(k)) for k in ("v1", "v2", "v3")] for e in o.iter(ns + "triangle")]
+        meshes[o.get("id")] = trimesh.Trimesh(v, f)
+    tr = {c.get("objectid"): matrix(c.get("transform"))
+          for c in ET.fromstring(z.read("3D/3dmodel.model")).iter(ns + "component")}
+    body = max(meshes["1"].split(only_watertight=False), key=lambda p: len(p.faces))
+    hole = meshes["2"]
+    hole.apply_transform(np.linalg.inv(tr["1"]) @ tr["2"])
+    return body, hole
+
+
+def to_manifold(mesh):
+    m = mf.Manifold(mf.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                            tri_verts=np.asarray(mesh.faces, np.uint32)))
+    assert m.status() == mf.Error.NoError, m.status()
+    return m
+
+
+def to_trimesh(m):
+    g = m.to_mesh()
+    return trimesh.Trimesh(g.vert_properties[:, :3], g.tri_verts)
+
+
+def cross_section(shape):
+    polys = getattr(shape, "geoms", [shape])
+    rings = []
+    for p in polys:
+        rings.append(list(p.exterior.coords)[:-1])
+        rings += [list(i.coords)[:-1] for i in p.interiors]
+    return mf.CrossSection(rings, mf.FillRule.EvenOdd)
+
+
+def prism_y(shape, y0, y1):
+    """Extrude an (x, z) shape along Y from y0 to y1."""
+    return cross_section(shape).extrude(y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
+
+
+def prism_x(shape, x0, x1):
+    """Extrude a (y, z) shape along X from x0 to x1."""
+    m = cross_section(shape).extrude(x1 - x0)
+    return m.transform([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, 0]])
+
+
+def remove_old_holder(body):
+    # inner corner of the frame, taken from a section beside the old holder
+    seg = trimesh.intersections.mesh_plane(body, [0, 1, 0], [0, 38.5, 0]).reshape(-1, 3)
+    sel = (seg[:, 0] > -37) & (seg[:, 0] < -27) & (seg[:, 2] > BASE_TOP - 0.01) & (seg[:, 2] < -81)
+    corner = sorted({(round(x, 3), round(z, 3)) for x, _, z in seg[sel]}, key=lambda p: p[1])
+    upright = lambda z: -36.6 + (z + 81) * 0.1806 + 0.03
+    cavity = Polygon([(65, BASE_TOP + 0.002), (corner[0][0], BASE_TOP + 0.002)]
+                     + [(x + 0.03, z + 0.002) for x, z in corner[1:]]
+                     + [(upright(-81), -81), (upright(5), 5), (65, 5)])
+    base_slot = box(-35.5, -103.99, 5, -96.01)   # braces crossed the base slot
+    m = to_manifold(body)
+    m -= prism_y(cavity, -60, 60)
+    m -= prism_y(base_slot, -60, 60)
+    return m
+
+
+def new_holder():
+    rest = lambda z: 12.8 + LEAN * (-7.5 - z)    # phone side of the front leg
+    back = lambda z: -2.8 - LEAN * (-7.5 - z)    # outer side of the back leg
+    cos = 1 / np.hypot(1, LEAN)
+    sin = LEAN * cos
+    across = BAND / cos                          # band thickness measured along X
+    low = BASE_TOP - 3                           # overlap into the base
+
+    # A-shaped frame with a round top
+    c, r = np.array([5.0, -10.0]), 8.19
+    arc = [(c[0] + r * np.cos(a), c[1] + r * np.sin(a))
+           for a in np.linspace(np.arcsin(sin), np.pi - np.arcsin(sin), 40)]
+    outer = Polygon([(back(low), low), (rest(low), low)] + arc)
+    z_tip = -7.5 - (2 * across - 15.6) / (2 * LEAN)
+    window = Polygon([(back(BASE_TOP) + across, BASE_TOP),
+                      (rest(BASE_TOP) - across, BASE_TOP),
+                      (5.0, z_tip)]).buffer(-6).buffer(6, quad_segs=24)
+
+    # ledge with a rounded end, in coordinates along the ledge (u) and up (v)
+    p = np.array([37.4, -77.0])
+    u_dir, v_dir = np.array([cos, sin]), np.array([-sin, cos])
+    at = lambda u, v: tuple(p + u * u_dir + v * v_dir)
+    lip_r = 2.75
+    end = unary_union([
+        Polygon([at(-10, 0), at(LEDGE - 0.5, 0), at(LEDGE - 0.5, -BAND), at(-10, -BAND)]),
+        Point(at(LEDGE - 0.5, -BAND / 2)).buffer(BAND / 2, quad_segs=24),
+        LineString([at(LEDGE + lip_r, -3), at(LEDGE + lip_r, LIP - lip_r)])
+        .buffer(lip_r, quad_segs=24),
+    ])
+
+    outline = unary_union([outer.difference(window), end])
+    outline = outline.buffer(CORNER_R, quad_segs=24).buffer(-CORNER_R, quad_segs=24)
+    outline = outline.intersection(box(-100, low, 100, 100))
+
+    # extrude to a constant width with rounded side edges
+    w = 40.0
+    parts = [prism_y(outline, -(w - EDGE_R), w - EDGE_R)]
+    steps = 14
+    dy = EDGE_R / steps
+    for k in range(steps):
+        inset = EDGE_R - np.sqrt(EDGE_R ** 2 - ((k + 0.5) * dy) ** 2)
+        layer = outline.buffer(-inset, quad_segs=24)
+        y0 = w - EDGE_R + k * dy
+        parts.append(prism_y(layer, y0, y0 + dy))
+        parts.append(prism_y(layer, -y0 - dy, -y0))
+    holder = mf.Manifold.batch_boolean(parts, mf.OpType.Add)
+
+    # taper the width like the frame
+    t = to_trimesh(holder)
+    v = t.vertices.copy()
+    half = HALF_WIDTH_80 - (v[:, 2] + 80) * TAPER
+    v[:, 1] -= np.sign(v[:, 1]) * (w - half)
+    holder = to_manifold(trimesh.Trimesh(v, t.faces, process=False))
+
+    # slots, same idea as in the frame
+    def slot(a, b):
+        return prism_y(LineString([a, b]).buffer(SLOT / 2, quad_segs=24), -60, 60)
+
+    mid = across / 2
+    holder -= slot((rest(-25) - mid, -25), (rest(-66) - mid, -66))
+    holder -= slot((back(-25) + mid, -25), (back(-81) + mid, -81))
+    holder -= slot(at(0, -BAND / 2), at(LEDGE - 2.5, -BAND / 2))
+
+    # cable passage through both legs and the ledge
+    passage = box(-CABLE_HALF, BASE_TOP - 20, CABLE_HALF, CABLE_TOP).buffer(-6).buffer(6, quad_segs=24)
+    holder -= prism_x(passage, -45, 0)
+    # arched in the front leg only (behind the phone rest)
+    behind = Polygon([(rest(-110) - 60, -110), (rest(-110) + 0.5, -110),
+                      (rest(-40) + 0.5, -40), (rest(-40) - 60, -40)])
+    holder -= prism_x(passage, 14, 75) ^ prism_y(behind, -60, 60)
+    # straight through the ledge and the lip, with edges rounded like the outer sides
+    ledge = Polygon([at(0.05, -30), at(40, -30), at(40, 10), at(0.05, 10)])
+    holder -= prism_y(ledge, -CABLE_HALF - 0.02, CABLE_HALF + 0.02)
+    for k in range(steps):
+        inset = EDGE_R - np.sqrt(EDGE_R ** 2 - (EDGE_R - (k + 0.5) * dy) ** 2)
+        if inset < 0.03:       # too thin to print, would only leave slivers
+            continue
+        # nested cuts (each reaches back into the open middle), so no two of
+        # them meet face to face and leave paper-thin walls behind
+        u0 = 0.3 + 0.02 * k
+        rim = Polygon([at(u0, -30), at(40, -30), at(40, 10), at(u0, 10)])
+        rim = rim.difference(outline.buffer(-inset, quad_segs=24))
+        y0, y1 = CABLE_HALF - 0.5 - 0.002 * k, CABLE_HALF + (k + 1) * dy
+        holder -= prism_y(rim, y0, y1)
+        holder -= prism_y(rim, -y1, -y0)
+    return holder
+
+
+def main():
+    body, hole = load_source()
+    model = remove_old_holder(body) + new_holder()
+    model -= to_manifold(hole)
+
+    pieces = sorted(model.decompose(), key=lambda m: -abs(m.volume()))
+    print("pieces:", len(pieces), [round(m.volume(), 2) for m in pieces[:8]])
+    # drop sliver triangles, they would open the mesh when STL merges close vertices
+    mesh = to_trimesh(pieces[0].simplify(0.005))
+    OUTPUT.parent.mkdir(exist_ok=True)
+    mesh.export(OUTPUT)
+    print("watertight:", mesh.is_watertight)
+    print("bounds:", np.round(mesh.bounds, 2).tolist())
+    print("volume cm3:", round(mesh.volume / 1000, 1))
+
+
+if __name__ == "__main__":
+    main()

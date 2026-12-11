@@ -1,3 +1,6 @@
+# downloaded original model
+original/
+
 # slicer and CAD working files
 *.gcode
 *.bak

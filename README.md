@@ -8,7 +8,33 @@ A 3D-printed desk stand that holds both a headset and a phone.
 
 It is based on [The Best Headset Phone Stand](https://www.printables.com/model/903837-the-best-headset-phone-stand) by Helg (Helgaiden), which combines a headphone stand and a phone stand.
 
-Status: the repository is set up, there is no model in it yet.
+![Original and remix](output/preview.png)
+
+### What is changed
+
+The headset frame is Helg's original. The phone holder is redrawn to match it:
+
+- a 12 mm band with slots instead of a thin sheet (the frame band is 20 mm)
+- the round braces are gone
+- rounded edges and the same width taper as the frame, including the ledge ends next to the cable cutout
+- the phone angle and the room for the phone stay the same
+
+### Printing
+
+File: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
+
+Print it lying on its side, diagonally on the bed (about 121 x 220 mm footprint, 99 mm high), **with supports**. The holder is about 11 mm narrower than the frame on each side, so its lower side rests on supports, and so does the upper side of the cable cutout. The slots print without supports.
+
+### Building the model
+
+The original files are not in this repository. Download `the-best-headset-phone-stand.3mf` from Printables into the folder `original`, then:
+
+```
+pip install numpy trimesh manifold3d shapely
+python scripts/build.py
+```
+
+The dimensions of the new holder are at the top of [scripts/build.py](scripts/build.py).
 
 ### Credits
 
@@ -27,7 +53,33 @@ Helg has also published a [newer version](https://makerworld.com/en/models/23433
 
 Vychází z modelu [The Best Headset Phone Stand](https://www.printables.com/model/903837-the-best-headset-phone-stand) od autora Helg (Helgaiden), který spojuje stojan na sluchátka a stojánek na telefon.
 
-Stav: repozitář je založený, model v něm zatím není.
+![Původní model a remix](output/preview.png)
+
+### Co je jinak
+
+Rám na sluchátka je Helgův původní. Držák telefonu je překreslený, aby k němu ladil:
+
+- 12mm pás s drážkami místo tenkého plechu (pás rámu má 20 mm)
+- kruhové výztuhy zmizely
+- zaoblené hrany a stejné zužování šířky jako u rámu, včetně konců lišt u výřezu na kabel
+- sklon telefonu i místo pro něj zůstávají
+
+### Tisk
+
+Soubor: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
+
+Tiskne se naležato na boku, na desce úhlopříčně (půdorys asi 121 x 220 mm, výška 99 mm), **s podpěrami**. Držák je z každé strany asi o 11 mm užší než rám, takže jeho spodní bok leží na podpěrách, stejně jako horní strana výřezu na kabel. Drážky se tisknou bez podpěr.
+
+### Sestavení modelu
+
+Původní soubory v repozitáři nejsou. Stáhněte `the-best-headset-phone-stand.3mf` z Printables do složky `original` a spusťte:
+
+```
+pip install numpy trimesh manifold3d shapely
+python scripts/build.py
+```
+
+Rozměry nového držáku jsou na začátku souboru [scripts/build.py](scripts/build.py).
 
 ### Autoři
 
