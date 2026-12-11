@@ -28,10 +28,11 @@ BAND = 12.0          # band thickness (the frame has 20)
 SLOT = 5.0           # slot width (the frame has 8)
 TOP_HOLE = (-5.0, -19.0)  # triangle in the top of the holder: apex and base height
 TOP_HOLE_R = 2.0     # its corner radius
+SHIFT = 4.0          # holder moved forward (+X), so the rounded inner corner of the frame stays whole behind it
 EDGE_R = 2.8         # rounding of the side edges
 CORNER_R = 3.0       # fillet in the inner corners of the profile
 LEAN = 0.354         # dx/dz of the phone rest, same as the original
-HALF_WIDTH_80 = 47.37 # half width at z = -80, same as the frame, so the sides are flush
+HALF_WIDTH_80 = 47.377 # half width at z = -80, same as the frame, so the sides are flush
 TAPER = 0.0875       # width change per mm of height, same as the frame
 LEDGE = 19.0         # room for the phone between rest and lip
 LIP = 5.75           # lip height above the ledge
@@ -140,7 +141,12 @@ def new_holder():
         .buffer(lip_r, quad_segs=24),
     ])
 
-    outline = unary_union([outer.difference(window), end])
+    # strip along the top of the base behind the back leg: the closing below then rounds the
+    # corner between leg and base, and the side edge rounding runs on round that corner
+    strip = box(back(BASE_TOP) - 8.0, low, back(BASE_TOP) + 2.0, BASE_TOP)
+    legs = unary_union([outer.difference(window), strip])
+    legs = legs.buffer(6, quad_segs=24).buffer(-6, quad_segs=24)   # same radius as in front of the leg
+    outline = unary_union([legs, end])
     outline = outline.buffer(CORNER_R, quad_segs=24).buffer(-CORNER_R, quad_segs=24)
     outline = outline.intersection(box(-100, low, 100, 100))
     # the front leg ends at the ledge, it does not reach the base
@@ -161,10 +167,6 @@ def new_holder():
         y0 = w - EDGE_R + k * dy
         parts.append(prism_y(layer, y0, y0 + dy))
         parts.append(prism_y(layer, -y0 - dy, -y0))
-    # the foot of the back leg goes down with square edges, over the rounded top edge
-    # of the base, so the side of the leg runs on into the side of the base
-    foot = outline.intersection(box(-100, low, back(BASE_TOP) + across, BASE_TOP))
-    parts.append(prism_y(foot, -w, w))
     holder = mf.Manifold.batch_boolean(parts, mf.OpType.Add)
 
     # taper the width like the frame
@@ -211,7 +213,7 @@ def new_holder():
         y0, y1 = CABLE_HALF - 0.5 - 0.002 * k, CABLE_HALF + (k + 1) * dy
         holder -= prism_y(rim, y0, y1)
         holder -= prism_y(rim, -y1, -y0)
-    return holder
+    return holder.translate([SHIFT, 0, 0])
 
 
 def back_hole():
