@@ -14,7 +14,7 @@ Helg's headset and phone stand with the phone holder redrawn to match the headse
 
 I like Helg's The Best Headset Phone Stand, but the thin phone holder looked like it came from a different model than the sturdy headset frame. This remix gives both parts the same style.
 
-What is changed:
+What has changed:
 
 - The phone holder is now a 12 mm band with slots, like the frame, instead of a thin sheet.
 - It is as wide as the frame with flush sides, so it prints with far less support.
@@ -26,8 +26,10 @@ The headset part, the phone angle and the room for the phone are the same as in 
 
 ### Printing
 
-- Lay it on its side (about 220 x 122 mm on the plate, 99 mm high). The whole side of the holder lies flat on the bed.
-- Only a little support is needed, under the roof of the cable cutouts. The slots print without it.
+- Lay it on its side (about 220 x 122 mm on the plate, 99 mm high). Either side can go down, the model is symmetric.
+- The sides taper by 5 degrees like the original frame, so do not just rotate the model by 90 degrees: in Bambu Studio use Place on face (key F) and click the side face. Then the whole side of the frame and the holder lies flat on the bed.
+- Supports are needed only under the roof of the cable cutouts. Lying on its side, each cutout has a flat roof 26 mm wide, too long to bridge, and the cutouts run through the frame upright, both legs of the holder and the ledge (about five tree-support columns in Bambu Studio).
+- Everything else prints without supports: the slots, the rounded edges and the end of the ledge. If the slicer adds thin supports along the edge, check that the model lies exactly on its side face.
 
 ### Credits
 

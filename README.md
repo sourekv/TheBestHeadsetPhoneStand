@@ -10,7 +10,7 @@ It is based on [The Best Headset Phone Stand](https://www.printables.com/model/9
 
 ![Original and remix](output/preview.png)
 
-### What is changed
+### What has changed
 
 The headset frame is Helg's original with three clean-ups: the round cable hole in the back is replaced by an arched opening down to the base, the same shape as the cutouts in the holder; the ends of all slots are redrawn as clean semicircles of the same radius (4 mm); and the bottom of the wedge gap between the upright and the holder leg is one circle touching both walls. The phone holder is redrawn to match the frame:
 
@@ -25,7 +25,7 @@ The headset frame is Helg's original with three clean-ups: the round cable hole 
 
 File: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Print it lying on its side (about 220 x 122 mm on the plate, 99 mm high). The holder is as wide as the frame, so its whole side lies flat on the bed. Only a little support is needed, under the roof of the cable cutouts. The slots print without supports.
+Print it lying on its side (about 220 x 122 mm on the plate, 99 mm high). The model is symmetric, so either side can go down. The sides taper by 5 degrees like the original frame, so do not just rotate the model by 90 degrees: in Bambu Studio use Place on face (key F) and click the side face. The holder is as wide as the frame, so then the whole side of the frame and the holder lies flat on the bed. Supports are needed only under the roof of the cable cutouts: lying on its side, each cutout has a flat roof 26 mm wide, too long to bridge, and the cutouts run through the frame upright, both legs of the holder and the ledge (about five support columns with tree supports in Bambu Studio). Everything else prints without supports: the slots, the rounded edges and the ledge end. If the slicer adds thin supports along the edge, check that the model lies exactly on its side face.
 
 ### Building the model
 
@@ -61,7 +61,7 @@ Vychází z modelu [The Best Headset Phone Stand](https://www.printables.com/mod
 
 Rám na sluchátka je Helgův původní se třemi úpravami: kulatá díra na kabel vzadu je nahrazená otvorem s obloukem nahoře a rovně až k podstavci, stejným jako výřezy v držáku; konce všech drážek jsou překreslené na čisté půlkruhy stejného poloměru (4 mm); a dno klínu mezi stojkou a nohou držáku je jedna kružnice dotýkající se obou stěn. Držák telefonu je překreslený, aby k rámu ladil:
 
-- 12mm pás s drážkami místo tenkého plechu (pás rámu má 20 mm)
+- 12mm pás s drážkami místo tenké desky (pás rámu má 20 mm)
 - stejně široký jako rám, boky lícují, a posunutý o 4 mm dopředu, aby za ním zůstalo celé zaoblení vnitřního rohu rámu; zadní noha přechází do podstavce se stejným zaoblením jako rám
 - kruhové výztuhy zmizely a vršek odlehčuje malý trojúhelníkový otvor
 - zaoblené hrany a stejné zužování šířky jako u rámu, včetně konců lišt u výřezu na kabel
@@ -72,7 +72,7 @@ Rám na sluchátka je Helgův původní se třemi úpravami: kulatá díra na ka
 
 Soubor: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Tiskne se naležato na boku (na desce asi 220 x 122 mm, výška 99 mm). Držák je stejně široký jako rám, takže celým bokem leží na desce. Podpěry stačí jen trochu, pod stropem výřezů na kabel. Drážky se tisknou bez podpěr.
+Tiskne se naležato na boku (na desce asi 220 x 122 mm, výška 99 mm). Model je souměrný, takže je jedno, kterou stranou ho položíš. Boky se zužují o 5 stupňů jako u původního rámu, takže model neotáčej jen o 90 stupňů: v Bambu Studiu použij Položit na plochu (klávesa F) a klikni na boční plochu. Držák je stejně široký jako rám, takže pak celým bokem rámu i držáku leží na desce. Podpěry jsou potřeba jen pod stropem výřezů na kabel: na boku má každý výřez plochý strop široký 26 mm, což je na přemostění moc, a výřezy procházejí stojkou rámu, oběma nohama držáku a lištou (v Bambu Studiu asi pět sloupků stromových podpěr). Všechno ostatní se tiskne bez podpěr: drážky, zaoblené hrany i konec lišty. Pokud slicer přidá tenké podpěry u okraje, zkontroluj, že model leží přesně na boční ploše.
 
 ### Sestavení modelu
 
