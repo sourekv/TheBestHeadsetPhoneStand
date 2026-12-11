@@ -1,0 +1,12 @@
+# slicer and CAD working files
+*.gcode
+*.bak
+*~
+
+# local settings and secrets
+.env
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+.DS_Store
