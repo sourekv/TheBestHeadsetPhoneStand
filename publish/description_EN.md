@@ -26,7 +26,7 @@ The headset part, the phone angle and the room for the phone are the same as in 
 
 ### Printing
 
-- Lay it on its side, diagonally on the bed (about 230 x 132 mm on the plate, 99 mm high). The whole side of the holder lies flat on the bed.
+- Lay it on its side (about 220 x 122 mm on the plate, 99 mm high). The whole side of the holder lies flat on the bed.
 - Only a little support is needed, under the roof of the cable cutouts. The slots print without it.
 
 ### Credits

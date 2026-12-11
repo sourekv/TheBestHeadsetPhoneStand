@@ -12,10 +12,10 @@ It is based on [The Best Headset Phone Stand](https://www.printables.com/model/9
 
 ### What is changed
 
-The headset frame is Helg's original, only the round cable hole in the back is replaced by an arched opening down to the base, the same shape as the cutouts in the holder. The phone holder is redrawn to match the frame:
+The headset frame is Helg's original with three clean-ups: the round cable hole in the back is replaced by an arched opening down to the base, the same shape as the cutouts in the holder; the ends of all slots are redrawn as clean semicircles of the same radius (4 mm); and the bottom of the wedge gap between the upright and the holder leg is one circle touching both walls. The phone holder is redrawn to match the frame:
 
 - a 12 mm band with slots instead of a thin sheet (the frame band is 20 mm)
-- as wide as the frame, with flush sides, and moved 4 mm forward so the rounded inner corner of the frame stays whole behind it
+- as wide as the frame, with flush sides, and moved 4 mm forward so the rounded inner corner of the frame stays whole behind it; the back leg runs into the base with the same rounding as the frame
 - the round braces are gone, and a small triangular opening lightens the top
 - rounded edges and the same width taper as the frame, including the ledge ends next to the cable cutout
 - the ledge hangs above the base as high as in the original, leaving room for the cable; being thicker, it holds the phone about 9 mm higher
@@ -25,7 +25,7 @@ The headset frame is Helg's original, only the round cable hole in the back is r
 
 File: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Print it lying on its side, diagonally on the bed (about 230 x 132 mm on the plate, 99 mm high). The holder is as wide as the frame, so its whole side lies flat on the bed. Only a little support is needed, under the roof of the cable cutouts. The slots print without supports.
+Print it lying on its side (about 220 x 122 mm on the plate, 99 mm high). The holder is as wide as the frame, so its whole side lies flat on the bed. Only a little support is needed, under the roof of the cable cutouts. The slots print without supports.
 
 ### Building the model
 
@@ -59,10 +59,10 @@ Vychází z modelu [The Best Headset Phone Stand](https://www.printables.com/mod
 
 ### Co je jinak
 
-Rám na sluchátka je Helgův původní, jen kulatou díru na kabel vzadu nahradil otvor s obloukem nahoře a rovně až k podstavci, stejný jako výřezy v držáku. Držák telefonu je překreslený, aby k rámu ladil:
+Rám na sluchátka je Helgův původní se třemi úpravami: kulatá díra na kabel vzadu je nahrazená otvorem s obloukem nahoře a rovně až k podstavci, stejným jako výřezy v držáku; konce všech drážek jsou překreslené na čisté půlkruhy stejného poloměru (4 mm); a dno klínu mezi stojkou a nohou držáku je jedna kružnice dotýkající se obou stěn. Držák telefonu je překreslený, aby k rámu ladil:
 
 - 12mm pás s drážkami místo tenkého plechu (pás rámu má 20 mm)
-- stejně široký jako rám, boky lícují, a posunutý o 4 mm dopředu, aby za ním zůstalo celé zaoblení vnitřního rohu rámu
+- stejně široký jako rám, boky lícují, a posunutý o 4 mm dopředu, aby za ním zůstalo celé zaoblení vnitřního rohu rámu; zadní noha přechází do podstavce se stejným zaoblením jako rám
 - kruhové výztuhy zmizely a vršek odlehčuje malý trojúhelníkový otvor
 - zaoblené hrany a stejné zužování šířky jako u rámu, včetně konců lišt u výřezu na kabel
 - lišta visí nad podstavcem stejně vysoko jako v originále, takže je pod ní místo na kabel; protože je silnější, drží telefon asi o 9 mm výš
@@ -72,7 +72,7 @@ Rám na sluchátka je Helgův původní, jen kulatou díru na kabel vzadu nahrad
 
 Soubor: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Tiskne se naležato na boku, na desce úhlopříčně (na desce asi 230 x 132 mm, výška 99 mm). Držák je stejně široký jako rám, takže celým bokem leží na desce. Podpěry stačí jen trochu, pod stropem výřezů na kabel. Drážky se tisknou bez podpěr.
+Tiskne se naležato na boku (na desce asi 220 x 122 mm, výška 99 mm). Držák je stejně široký jako rám, takže celým bokem leží na desce. Podpěry stačí jen trochu, pod stropem výřezů na kabel. Drážky se tisknou bez podpěr.
 
 ### Sestavení modelu
 

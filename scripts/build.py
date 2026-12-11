@@ -142,7 +142,7 @@ def new_holder():
     end = unary_union([
         Polygon([at(-10, 0), at(LEDGE - 0.5, 0), at(LEDGE - 0.5, -BAND), at(-10, -BAND)]),
         Point(at(LEDGE - 0.5, -BAND / 2)).buffer(BAND / 2, quad_segs=24),
-        LineString([at(LEDGE + lip_r, -3), at(LEDGE + lip_r, LIP - lip_r)])
+        LineString([at(LEDGE + lip_r, -BAND / 2), at(LEDGE + lip_r, LIP - lip_r)])   # front face straight from the round end up to the lip
         .buffer(lip_r, quad_segs=24),
     ])
 
