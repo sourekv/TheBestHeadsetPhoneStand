@@ -29,7 +29,7 @@ SLOT = 5.0           # slot width (the frame has 8)
 TOP_HOLE = (-5.0, -19.0)  # triangle in the top of the holder: apex and base height
 TOP_HOLE_R = 2.0     # its corner radius
 SHIFT = 4.0          # holder moved forward (+X), so the rounded inner corner of the frame stays whole behind it
-EDGE_R = 2.8         # rounding of the side edges
+EDGE_R = 3.0         # rounding of the side edges
 CORNER_R = 3.0       # fillet in the inner corners of the profile
 LEAN = 0.354         # dx/dz of the phone rest, same as the original
 HALF_WIDTH_80 = 47.377 # half width at z = -80, same as the frame, so the sides are flush
@@ -116,7 +116,9 @@ def new_holder():
     cos = 1 / np.hypot(1, LEAN)
     sin = LEAN * cos
     across = BAND / cos                          # band thickness measured along X
-    low = BASE_TOP - 3                           # overlap into the base
+    # overlap into the base; deep enough that the flat side wall (which starts EDGE_R above
+    # the lower end of the outline) reaches the flat side of the base, not hanging above its rounded edge
+    low = BASE_TOP - 5.5
 
     # A-shaped frame with a round top
     c, r = np.array([5.0, -10.0]), 8.19
@@ -124,8 +126,9 @@ def new_holder():
            for a in np.linspace(np.arcsin(sin), np.pi - np.arcsin(sin), 40)]
     outer = Polygon([(back(low), low), (rest(low), low)] + arc)
     z_tip = -7.5 - (2 * across - 15.6) / (2 * LEAN)
-    window = Polygon([(back(BASE_TOP) + across, BASE_TOP),
-                      (rest(BASE_TOP) - across, BASE_TOP),
+    joint = BASE_TOP - 0.05   # a hair below the top of the base, so the rounding here stays hidden in it
+    window = Polygon([(back(joint) + across, joint),
+                      (rest(joint) - across, joint),
                       (5.0, z_tip)]).buffer(-6).buffer(6, quad_segs=24)
 
     # ledge with a rounded end, in coordinates along the ledge (u) and up (v)
@@ -143,7 +146,7 @@ def new_holder():
 
     # strip along the top of the base behind the back leg: the closing below then rounds the
     # corner between leg and base, and the side edge rounding runs on round that corner
-    strip = box(back(BASE_TOP) - 8.0, low, back(BASE_TOP) + 2.0, BASE_TOP)
+    strip = box(back(BASE_TOP) - 8.0, low, back(BASE_TOP) + 2.0, joint)
     legs = unary_union([outer.difference(window), strip])
     legs = legs.buffer(6, quad_segs=24).buffer(-6, quad_segs=24)   # same radius as in front of the leg
     outline = unary_union([legs, end])
