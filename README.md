@@ -17,13 +17,14 @@ The headset frame is Helg's original, only the round cable hole in the back is r
 - a 12 mm band with slots instead of a thin sheet (the frame band is 20 mm)
 - the round braces are gone
 - rounded edges and the same width taper as the frame, including the ledge ends next to the cable cutout
+- the ledge hangs above the base as high as in the original, leaving room for the cable; being thicker, it holds the phone about 9 mm higher
 - the phone angle and the room for the phone stay the same
 
 ### Printing
 
 File: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Print it lying on its side, diagonally on the bed (about 121 x 220 mm footprint, 99 mm high), **with supports**. The holder is about 11 mm narrower than the frame on each side, so its lower side rests on supports, and so does the upper side of the cable cutout. The slots print without supports.
+Print it lying on its side, diagonally on the bed (about 118 x 220 mm footprint, 99 mm high), **with supports**. The holder is about 11 mm narrower than the frame on each side, so its lower side rests on supports, and so does the upper side of the cable cutout. The slots print without supports.
 
 ### Building the model
 
@@ -62,13 +63,14 @@ Rám na sluchátka je Helgův původní, jen kulatou díru na kabel vzadu nahrad
 - 12mm pás s drážkami místo tenkého plechu (pás rámu má 20 mm)
 - kruhové výztuhy zmizely
 - zaoblené hrany a stejné zužování šířky jako u rámu, včetně konců lišt u výřezu na kabel
+- lišta visí nad podstavcem stejně vysoko jako v originále, takže je pod ní místo na kabel; protože je silnější, drží telefon asi o 9 mm výš
 - sklon telefonu i místo pro něj zůstávají
 
 ### Tisk
 
 Soubor: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Tiskne se naležato na boku, na desce úhlopříčně (půdorys asi 121 x 220 mm, výška 99 mm), **s podpěrami**. Držák je z každé strany asi o 11 mm užší než rám, takže jeho spodní bok leží na podpěrách, stejně jako horní strana výřezu na kabel. Drážky se tisknou bez podpěr.
+Tiskne se naležato na boku, na desce úhlopříčně (půdorys asi 118 x 220 mm, výška 99 mm), **s podpěrami**. Držák je z každé strany asi o 11 mm užší než rám, takže jeho spodní bok leží na podpěrách, stejně jako horní strana výřezu na kabel. Drážky se tisknou bez podpěr.
 
 ### Sestavení modelu
 

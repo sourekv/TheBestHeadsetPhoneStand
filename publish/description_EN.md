@@ -21,11 +21,11 @@ What is changed:
 - The edges are rounded and the width tapers like the frame.
 - The cable hole in the back is an arched opening down to the base, matching the cutouts in the phone holder.
 
-The headset part, the phone angle and the room for the phone are the same as in the original.
+The headset part, the phone angle and the room for the phone are the same as in the original. The ledge leaves the same space for the cable underneath; being thicker, it holds the phone about 9 mm higher.
 
 ### Printing
 
-- Lay it on its side, diagonally on the bed (about 121 x 220 mm footprint, 99 mm high).
+- Lay it on its side, diagonally on the bed (about 118 x 220 mm footprint, 99 mm high).
 - Supports are needed: under the lower side of the phone holder (it is about 11 mm narrower than the frame on each side) and in the cable openings. The slots print without them.
 - Snug supports, or PETG as the support interface, come off cleaner (the tip is Helg's, for the original).
 

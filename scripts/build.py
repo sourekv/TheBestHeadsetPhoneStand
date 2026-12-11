@@ -33,6 +33,7 @@ HALF_WIDTH_80 = 36.5 # half width at z = -80
 TAPER = 0.0875       # width change per mm of height, same as the frame
 LEDGE = 19.0         # room for the phone between rest and lip
 LIP = 5.75           # lip height above the ledge
+SHEET = 2.8          # ledge thickness of the original holder
 CABLE_HALF = 11.5    # half width of the cable passage
 CABLE_TOP = -64.0
 
@@ -125,8 +126,9 @@ def new_holder():
                       (5.0, z_tip)]).buffer(-6).buffer(6, quad_segs=24)
 
     # ledge with a rounded end, in coordinates along the ledge (u) and up (v)
-    p = np.array([37.4, -77.0])
     u_dir, v_dir = np.array([cos, sin]), np.array([-sin, cos])
+    # raised so that the underside is where the original one was: room for the cable
+    p = np.array([37.4, -77.0]) + (BAND - SHEET) * v_dir
     at = lambda u, v: tuple(p + u * u_dir + v * v_dir)
     lip_r = 2.75
     end = unary_union([
@@ -139,6 +141,12 @@ def new_holder():
     outline = unary_union([outer.difference(window), end])
     outline = outline.buffer(CORNER_R, quad_segs=24).buffer(-CORNER_R, quad_segs=24)
     outline = outline.intersection(box(-100, low, 100, 100))
+    # the front leg ends at the ledge, it does not reach the base
+    below = Polygon([at(-25, -BAND), at(60, -BAND), at(60, -60), at(-25, -60)])
+    outline = outline.difference(below)
+    corner = Point(at(-BAND, -BAND)).buffer(9)
+    rounded = outline.buffer(-5, quad_segs=24).buffer(5, quad_segs=24)
+    outline = unary_union([outline.difference(corner), rounded.intersection(corner)])
 
     # extrude to a constant width with rounded side edges
     w = 40.0
@@ -165,7 +173,7 @@ def new_holder():
         return prism_y(LineString([a, b]).buffer(SLOT / 2, quad_segs=24), -60, 60)
 
     mid = across / 2
-    holder -= slot((rest(-25) - mid, -25), (rest(-66) - mid, -66))
+    holder -= slot((rest(-25) - mid, -25), (rest(-60) - mid, -60))
     holder -= slot((back(-25) + mid, -25), (back(-81) + mid, -81))
     holder -= slot(at(0, -BAND / 2), at(LEDGE - 2.5, -BAND / 2))
 
