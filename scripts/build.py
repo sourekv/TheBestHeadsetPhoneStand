@@ -267,6 +267,42 @@ def clean_slot_ends(model):
     return model
 
 
+def wedge_bottom(model):
+    """Bottom of the wedge gap between the frame upright and the back leg of the holder.
+
+    Both walls run straight down and meet the top of the base in one circle that touches them
+    (it is tangent to both lines, lowest point on the top of the base). The original frame wall
+    bulged out 0.5 mm below the point where its own rounding starts, which showed as a kink at
+    the touch point, so the corner is cut back to the straight line first.
+    """
+    k1, x1 = 0.1818, -36.49          # upright inner face:   x = x1 + k1 (z + 80)
+    k2, x2 = LEAN, -28.47 + SHIFT    # back face of the leg: x = x2 + k2 (z + 80), measured -24.47 at z=-80
+    r = 5.40
+    cz = BASE_TOP + r
+    n1 = np.array((1.0, -k1)) / np.hypot(1.0, k1)       # unit normals pointing into the gap
+    n2 = np.array((-1.0, k2)) / np.hypot(1.0, k2)
+    # centre: distance r from both lines, lowest point on the top of the base
+    def off(cx, k, x0):
+        return (cx - (x0 + k * (cz + 80))) / np.hypot(1.0, k)
+    lo, hi = -40.0, -20.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if off(mid, k1, x1) - r < 0:
+            lo = mid
+        else:
+            hi = mid
+    c = np.array(((lo + hi) / 2, cz))
+    t1 = c - n1 * r
+    t2 = c - n2 * r
+    top = -78.0
+    eps = 0.01                       # a hair on the gap side, so the cut never lies on an existing face
+    a = (x1 + eps + k1 * (top + 80), top)
+    b = (x2 - eps + k2 * (top + 80), top)
+    void = unary_union([Point(tuple(c)).buffer(r, quad_segs=48),
+                        Polygon([(t1[0] + eps, t1[1]), a, b, (t2[0] - eps, t2[1]), tuple(c)])])
+    return model - prism_y(void, -60, 60)
+
+
 def tapered_prism_y(shape):
     """Prism through the whole width of the frame, ending exactly on its tapered sides."""
     w = 40.0
@@ -282,6 +318,7 @@ def main():
     # the slot ends are redrawn first: their fills would otherwise close the cable tunnel again
     model = clean_slot_ends(remove_old_holder(body))
     model = model - back_hole() + new_holder()
+    model = wedge_bottom(model)
 
     pieces = sorted(model.decompose(), key=lambda m: -abs(m.volume()))
     print("pieces:", len(pieces), [round(m.volume(), 2) for m in pieces[:8]])
