@@ -279,8 +279,9 @@ def tapered_prism_y(shape):
 
 def main():
     body = load_source()
-    model = remove_old_holder(body) - back_hole() + new_holder()
-    model = clean_slot_ends(model)
+    # the slot ends are redrawn first: their fills would otherwise close the cable tunnel again
+    model = clean_slot_ends(remove_old_holder(body))
+    model = model - back_hole() + new_holder()
 
     pieces = sorted(model.decompose(), key=lambda m: -abs(m.volume()))
     print("pieces:", len(pieces), [round(m.volume(), 2) for m in pieces[:8]])
