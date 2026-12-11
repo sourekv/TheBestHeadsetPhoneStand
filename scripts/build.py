@@ -26,10 +26,12 @@ OUTPUT = ROOT / "output" / "headset-phone-stand.stl"
 # new holder
 BAND = 12.0          # band thickness (the frame has 20)
 SLOT = 5.0           # slot width (the frame has 8)
+TOP_HOLE = (-5.0, -19.0)  # triangle in the top of the holder: apex and base height
+TOP_HOLE_R = 2.0     # its corner radius
 EDGE_R = 2.8         # rounding of the side edges
 CORNER_R = 3.0       # fillet in the inner corners of the profile
 LEAN = 0.354         # dx/dz of the phone rest, same as the original
-HALF_WIDTH_80 = 36.5 # half width at z = -80
+HALF_WIDTH_80 = 47.37 # half width at z = -80, same as the frame, so the sides are flush
 TAPER = 0.0875       # width change per mm of height, same as the frame
 LEDGE = 19.0         # room for the phone between rest and lip
 LIP = 5.75           # lip height above the ledge
@@ -149,7 +151,7 @@ def new_holder():
     outline = unary_union([outline.difference(corner), rounded.intersection(corner)])
 
     # extrude to a constant width with rounded side edges
-    w = 40.0
+    w = 48.0
     parts = [prism_y(outline, -(w - EDGE_R), w - EDGE_R)]
     steps = 14
     dy = EDGE_R / steps
@@ -159,6 +161,10 @@ def new_holder():
         y0 = w - EDGE_R + k * dy
         parts.append(prism_y(layer, y0, y0 + dy))
         parts.append(prism_y(layer, -y0 - dy, -y0))
+    # the foot of the back leg goes down with square edges, over the rounded top edge
+    # of the base, so the side of the leg runs on into the side of the base
+    foot = outline.intersection(box(-100, low, back(BASE_TOP) + across, BASE_TOP))
+    parts.append(prism_y(foot, -w, w))
     holder = mf.Manifold.batch_boolean(parts, mf.OpType.Add)
 
     # taper the width like the frame
@@ -176,6 +182,12 @@ def new_holder():
     holder -= slot((rest(-25) - mid, -25), (rest(-60) - mid, -60))
     holder -= slot((back(-25) + mid, -25), (back(-81) + mid, -81))
     holder -= slot(at(0, -BAND / 2), at(LEDGE - 2.5, -BAND / 2))
+    # rounded triangle with sides parallel to the legs
+    tip, foot = TOP_HOLE
+    half = (tip - foot) * LEAN
+    triangle = Polygon([(5.0, tip), (5.0 - half, foot), (5.0 + half, foot)])
+    triangle = triangle.buffer(-TOP_HOLE_R).buffer(TOP_HOLE_R, quad_segs=24)
+    holder -= prism_y(triangle, -60, 60)
 
     # cable passage through both legs and the ledge
     passage = box(-CABLE_HALF, BASE_TOP - 20, CABLE_HALF, CABLE_TOP).buffer(-6).buffer(6, quad_segs=24)

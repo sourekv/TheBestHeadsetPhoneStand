@@ -17,7 +17,8 @@ I like Helg's The Best Headset Phone Stand, but the thin phone holder looked lik
 What is changed:
 
 - The phone holder is now a 12 mm band with slots, like the frame, instead of a thin sheet.
-- The round braces are gone.
+- It is as wide as the frame with flush sides, so it prints with far less support.
+- The round braces are gone, and a small triangular opening lightens the top.
 - The edges are rounded and the width tapers like the frame.
 - The cable hole in the back is an arched opening down to the base, matching the cutouts in the phone holder.
 
@@ -25,9 +26,8 @@ The headset part, the phone angle and the room for the phone are the same as in 
 
 ### Printing
 
-- Lay it on its side, diagonally on the bed (about 118 x 220 mm footprint, 99 mm high).
-- Supports are needed: under the lower side of the phone holder (it is about 11 mm narrower than the frame on each side) and in the cable openings. The slots print without them.
-- Snug supports, or PETG as the support interface, come off cleaner (the tip is Helg's, for the original).
+- Lay it on its side, diagonally on the bed (about 230 x 132 mm on the plate, 99 mm high). The whole side of the holder lies flat on the bed.
+- Only a little support is needed, under the roof of the cable cutouts. The slots print without it.
 
 ### Credits
 
@@ -37,6 +37,8 @@ This is a remix of:
 - which combines [Modern Headphone Stand](https://makerworld.com/en/models/378911-modern-headphone-stand) by Mango Makes, CC BY-NC-SA 4.0
 - and [Yet Another Phone Stand](https://www.thingiverse.com/thing:5850477) by tarddavid, CC BY
 - itself based on [Phone Stand](https://www.thingiverse.com/thing:2120591) by GoAftens, CC BY
+
+The idea of making the phone holder as wide as the headset part comes from Helg's newer [The NEW Best Headset Phone Stand](https://makerworld.com/en/models/2343325-the-new-best-headset-phone-stand#profileId-2561703).
 
 Source script: https://github.com/sourekv/TheBestHeadsetPhoneStand
 
@@ -50,7 +52,7 @@ headphone stand, headset stand, phone stand, phone holder, desk organizer, remix
 
 | | Printables | MakerWorld |
 |---|---|---|
-| Remix of | https://www.printables.com/model/903837-the-best-headset-phone-stand | https://makerworld.com/en/models/486076-the-best-headset-phone-stand |
+| Remix of | https://www.printables.com/model/903837-the-best-headset-phone-stand | do not mark it as a remix of the MakerWorld models: their license (Standard Digital File License) does not clearly allow remixes; name the Printables original in the description |
 | License | Attribution - Noncommercial - Share Alike | Attribution-Noncommercial-Share Alike (BY-NC-SA) |
 | Category | Household, Office | Household, Office |
 | Model file | `output/headset-phone-stand.stl` | `output/headset-phone-stand.stl`, plus a print profile saved from Bambu Studio |

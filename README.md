@@ -15,7 +15,8 @@ It is based on [The Best Headset Phone Stand](https://www.printables.com/model/9
 The headset frame is Helg's original, only the round cable hole in the back is replaced by an arched opening down to the base, the same shape as the cutouts in the holder. The phone holder is redrawn to match the frame:
 
 - a 12 mm band with slots instead of a thin sheet (the frame band is 20 mm)
-- the round braces are gone
+- as wide as the frame, with flush sides
+- the round braces are gone, and a small triangular opening lightens the top
 - rounded edges and the same width taper as the frame, including the ledge ends next to the cable cutout
 - the ledge hangs above the base as high as in the original, leaving room for the cable; being thicker, it holds the phone about 9 mm higher
 - the phone angle and the room for the phone stay the same
@@ -24,7 +25,7 @@ The headset frame is Helg's original, only the round cable hole in the back is r
 
 File: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Print it lying on its side, diagonally on the bed (about 118 x 220 mm footprint, 99 mm high), **with supports**. The holder is about 11 mm narrower than the frame on each side, so its lower side rests on supports, and so does the upper side of the cable cutout. The slots print without supports.
+Print it lying on its side, diagonally on the bed (about 230 x 132 mm on the plate, 99 mm high). The holder is as wide as the frame, so its whole side lies flat on the bed. Only a little support is needed, under the roof of the cable cutouts. The slots print without supports.
 
 ### Building the model
 
@@ -41,12 +42,12 @@ The dimensions of the new holder are at the top of [scripts/build.py](scripts/bu
 
 | Model | Author | License | Role |
 |---|---|---|---|
-| [The Best Headset Phone Stand](https://www.printables.com/model/903837-the-best-headset-phone-stand) | Helg (Helgaiden) | CC BY-NC-SA 4.0 | the model this project starts from |
+| [The Best Headset Phone Stand (Printables)](https://www.printables.com/model/903837-the-best-headset-phone-stand) | Helg (Helgaiden) | CC BY-NC-SA 4.0 | the model this project starts from |
+| [The Best Headset Phone Stand (MakerWorld)](https://makerworld.com/en/models/486076-the-best-headset-phone-stand#profileId-398728) | Helg (Helgaiden) | Standard Digital File License | the same model on MakerWorld |
+| [The NEW Best Headset Phone Stand](https://makerworld.com/en/models/2343325-the-new-best-headset-phone-stand#profileId-2561703) | Helg (Helgaiden) | Standard Digital File License | idea of the phone holder as wide as the headset part |
 | [Modern Headphone Stand](https://makerworld.com/en/models/378911-modern-headphone-stand) | Mango Makes | CC BY-NC-SA 4.0 | headphone part of Helg's remix |
 | [Yet Another Phone Stand](https://www.thingiverse.com/thing:5850477) | tarddavid | CC BY | phone part of Helg's remix |
 | [Phone Stand](https://www.thingiverse.com/thing:2120591) | GoAftens | CC BY | the model tarddavid's stand is remixed from |
-
-Helg has also published a [newer version](https://makerworld.com/en/models/2343325-the-new-best-headset-phone-stand) that needs fewer supports.
 
 ## Česky
 
@@ -61,7 +62,8 @@ Vychází z modelu [The Best Headset Phone Stand](https://www.printables.com/mod
 Rám na sluchátka je Helgův původní, jen kulatou díru na kabel vzadu nahradil otvor s obloukem nahoře a rovně až k podstavci, stejný jako výřezy v držáku. Držák telefonu je překreslený, aby k rámu ladil:
 
 - 12mm pás s drážkami místo tenkého plechu (pás rámu má 20 mm)
-- kruhové výztuhy zmizely
+- stejně široký jako rám, boky lícují
+- kruhové výztuhy zmizely a vršek odlehčuje malý trojúhelníkový otvor
 - zaoblené hrany a stejné zužování šířky jako u rámu, včetně konců lišt u výřezu na kabel
 - lišta visí nad podstavcem stejně vysoko jako v originále, takže je pod ní místo na kabel; protože je silnější, drží telefon asi o 9 mm výš
 - sklon telefonu i místo pro něj zůstávají
@@ -70,7 +72,7 @@ Rám na sluchátka je Helgův původní, jen kulatou díru na kabel vzadu nahrad
 
 Soubor: [output/headset-phone-stand.stl](output/headset-phone-stand.stl)
 
-Tiskne se naležato na boku, na desce úhlopříčně (půdorys asi 118 x 220 mm, výška 99 mm), **s podpěrami**. Držák je z každé strany asi o 11 mm užší než rám, takže jeho spodní bok leží na podpěrách, stejně jako horní strana výřezu na kabel. Drážky se tisknou bez podpěr.
+Tiskne se naležato na boku, na desce úhlopříčně (na desce asi 230 x 132 mm, výška 99 mm). Držák je stejně široký jako rám, takže celým bokem leží na desce. Podpěry stačí jen trochu, pod stropem výřezů na kabel. Drážky se tisknou bez podpěr.
 
 ### Sestavení modelu
 
@@ -87,12 +89,12 @@ Rozměry nového držáku jsou na začátku souboru [scripts/build.py](scripts/b
 
 | Model | Autor | Licence | Role |
 |---|---|---|---|
-| [The Best Headset Phone Stand](https://www.printables.com/model/903837-the-best-headset-phone-stand) | Helg (Helgaiden) | CC BY-NC-SA 4.0 | model, ze kterého projekt vychází |
+| [The Best Headset Phone Stand (Printables)](https://www.printables.com/model/903837-the-best-headset-phone-stand) | Helg (Helgaiden) | CC BY-NC-SA 4.0 | model, ze kterého projekt vychází |
+| [The Best Headset Phone Stand (MakerWorld)](https://makerworld.com/en/models/486076-the-best-headset-phone-stand#profileId-398728) | Helg (Helgaiden) | Standard Digital File License | stejný model na MakerWorld |
+| [The NEW Best Headset Phone Stand](https://makerworld.com/en/models/2343325-the-new-best-headset-phone-stand#profileId-2561703) | Helg (Helgaiden) | Standard Digital File License | nápad na držák telefonu stejně široký jako část na sluchátka |
 | [Modern Headphone Stand](https://makerworld.com/en/models/378911-modern-headphone-stand) | Mango Makes | CC BY-NC-SA 4.0 | část na sluchátka v Helgově remixu |
 | [Yet Another Phone Stand](https://www.thingiverse.com/thing:5850477) | tarddavid | CC BY | část na telefon v Helgově remixu |
 | [Phone Stand](https://www.thingiverse.com/thing:2120591) | GoAftens | CC BY | model, ze kterého vychází stojánek od tarddavid |
-
-Helg vydal také [novější verzi](https://makerworld.com/en/models/2343325-the-new-best-headset-phone-stand), která potřebuje méně podpěr.
 
 ## License
 
