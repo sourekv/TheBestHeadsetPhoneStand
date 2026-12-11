@@ -12,7 +12,7 @@ It is based on [The Best Headset Phone Stand](https://www.printables.com/model/9
 
 ### What has changed
 
-The headset frame is Helg's original with three clean-ups: the round cable hole in the back is replaced by an arched opening down to the base, the same shape as the cutouts in the holder; the ends of all slots are redrawn as clean semicircles of the same radius (4 mm); and the bottom of the wedge gap between the upright and the holder leg is one circle touching both walls. The phone holder is redrawn to match the frame:
+The headset frame is Helg's original with four clean-ups: the round cable hole in the back is replaced by an arched opening down to the base, the same shape as the cutouts in the holder; the ends of all slots are redrawn as clean semicircles of the same radius (4 mm); the bottom of the wedge gap between the upright and the holder leg is one circle touching both walls; and the rounded side edges are rebuilt with one profile all around the frame and the holder (a quarter circle of 3 mm radius whose lowest part is a 45 degree slope), because the original rounding was uneven and the slicer added thin supports along it at some places only. The phone holder is redrawn to match the frame:
 
 - a 12 mm band with slots instead of a thin sheet (the frame band is 20 mm)
 - as wide as the frame, with flush sides, and moved 4 mm forward so the rounded inner corner of the frame stays whole behind it; the back leg runs into the base with the same rounding as the frame
@@ -59,7 +59,7 @@ Vychází z modelu [The Best Headset Phone Stand](https://www.printables.com/mod
 
 ### Co je jinak
 
-Rám na sluchátka je Helgův původní se třemi úpravami: kulatá díra na kabel vzadu je nahrazená otvorem s obloukem nahoře a rovně až k podstavci, stejným jako výřezy v držáku; konce všech drážek jsou překreslené na čisté půlkruhy stejného poloměru (4 mm); a dno klínu mezi stojkou a nohou držáku je jedna kružnice dotýkající se obou stěn. Držák telefonu je překreslený, aby k rámu ladil:
+Rám na sluchátka je Helgův původní se čtyřmi úpravami: kulatá díra na kabel vzadu je nahrazená otvorem s obloukem nahoře a rovně až k podstavci, stejným jako výřezy v držáku; konce všech drážek jsou překreslené na čisté půlkruhy stejného poloměru (4 mm); dno klínu mezi stojkou a nohou držáku je jedna kružnice dotýkající se obou stěn; a zaoblené hrany boků jsou přestavěné jedním profilem po celém obvodu rámu i držáku (čtvrtkruh o poloměru 3 mm, jehož spodek je 45stupňový sklon), protože původní zaoblení bylo nepravidelné a slicer u něj přidával tenké podpěry jen na některých místech. Držák telefonu je překreslený, aby k rámu ladil:
 
 - 12mm pás s drážkami místo tenké desky (pás rámu má 20 mm)
 - stejně široký jako rám, boky lícují, a posunutý o 4 mm dopředu, aby za ním zůstalo celé zaoblení vnitřního rohu rámu; zadní noha přechází do podstavce se stejným zaoblením jako rám

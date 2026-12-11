@@ -19,7 +19,7 @@ What has changed:
 - The phone holder is now a 12 mm band with slots, like the frame, instead of a thin sheet.
 - It is as wide as the frame with flush sides, so it prints with far less support.
 - The round braces are gone, and a small triangular opening lightens the top.
-- The edges are rounded and the width tapers like the frame.
+- The edges are rounded and the width tapers like the frame. The rounding of the whole outline, frame and holder, now has one profile that starts with a 45 degree slope at the bed, so the edges print without thin supports.
 - The cable hole in the back is an arched opening down to the base, matching the cutouts in the phone holder.
 
 The headset part, the phone angle and the room for the phone are the same as in the original. The ledge leaves the same space for the cable underneath; being thicker, it holds the phone about 9 mm higher.

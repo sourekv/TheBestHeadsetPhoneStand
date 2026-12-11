@@ -30,6 +30,9 @@ TOP_HOLE = (-5.0, -19.0)  # triangle in the top of the holder: apex and base hei
 TOP_HOLE_R = 2.0     # its corner radius
 SHIFT = 4.0          # holder moved forward (+X), so the rounded inner corner of the frame stays whole behind it
 EDGE_R = 3.0         # rounding of the side edges
+RIM_STEPS = 64       # layers that approximate the rounding of the holder (finer than the print layers)
+FRAME_RIM_STEPS = 37 # same for the frame; a different count, so the layer planes of both never coincide
+CHAMFER_D = EDGE_R * (1 - np.cos(np.radians(45)))   # the rounding starts with a 45 degree slope at the bed
 CORNER_R = 3.0       # fillet in the inner corners of the profile
 LEAN = 0.354         # dx/dz of the phone rest, same as the original
 HALF_WIDTH_80 = 47.377 # half width at z = -80, same as the frame, so the sides are flush
@@ -43,6 +46,17 @@ CABLE_TOP = -64.0
 BASE_TOP = -90.0
 LEAN_UPRIGHT = 0.1806   # dx/dz of the frame upright
 SLOT_LEAN = 0.1818      # dx/dz of the slots in the upright (measured on the walls)
+
+
+def rim_inset(d):
+    """How far the outline of a rounded side edge is pulled in, d mm from the flat side.
+
+    A quarter circle of radius EDGE_R, but its lowest part is replaced by the 45 degree
+    tangent, so lying on that side the edge prints without supports.
+    """
+    if d < CHAMFER_D:
+        return 2 * CHAMFER_D - d
+    return EDGE_R - np.sqrt(EDGE_R ** 2 - (EDGE_R - d) ** 2)
 
 
 def load_source():
@@ -94,6 +108,52 @@ def arch():
     """Cable opening with a round top and straight sides down to the base."""
     full = box(-CABLE_HALF, BASE_TOP - 20, CABLE_HALF, CABLE_TOP).buffer(-6).buffer(6, quad_segs=24)
     return full.intersection(box(-60, BASE_TOP - 0.002, 60, 0))
+
+
+def frame_rim(body):
+    """Rebuild the frame with the same rounded side edges as the holder.
+
+    The rounding of Helg's frame is a coarse, uneven mesh (some stretches start almost flat
+    at the bed, others do not), so the slicer adds supports at some places of the outline
+    only. The frame is a straight extrusion of one outline, so it is rebuilt from the
+    outline taken 3.3 mm below the side face, with the rim profile of the holder (rim_inset).
+    The slots keep their sharp edges. The old holder is not part of it, remove_old_holder
+    only has to cut what is left of its braces.
+    """
+    w = 48.0
+    flat = body.copy()                        # the frame with straight sides, only to read the outline
+    v = flat.vertices.copy()
+    v[:, 1] += np.sign(v[:, 1]) * (w - (HALF_WIDTH_80 - (v[:, 2] + 80) * TAPER))
+    flat.vertices = v
+    sec = flat.section(plane_origin=[0, w - EDGE_R - 0.3, 0], plane_normal=[0, 1, 0])
+    rings = []
+    for e in sec.entities:
+        pts = sec.vertices[e.points][:, [0, 2]]
+        if len(pts) >= 4:
+            q = Polygon(pts)
+            rings.append(q if q.is_valid else q.buffer(0))
+    material = None
+    for q in sorted(rings, key=lambda p: -p.area):
+        material = q if material is None else (
+            material.difference(q) if material.contains(q.representative_point()) else material.union(q))
+    filled = unary_union([Polygon(g.exterior) for g in getattr(material, "geoms", [material])])
+
+    dy = EDGE_R / FRAME_RIM_STEPS
+    # the top of the rounding is so shallow that it would only leave a hairline step next to the
+    # wall: the straight core simply goes on until the rim is 0.02 mm deep
+    k0 = next(k for k in range(FRAME_RIM_STEPS) if rim_inset(EDGE_R - (k + 0.5) * dy) >= 0.02)
+    y_core = w - EDGE_R + k0 * dy
+    parts = [prism_y(material, -y_core, y_core)]
+    for k in range(k0, FRAME_RIM_STEPS):
+        layer = filled.buffer(-rim_inset(EDGE_R - (k + 0.5) * dy), quad_segs=24).intersection(material)
+        y0 = w - EDGE_R + k * dy
+        parts.append(prism_y(layer, y0 - 0.01, y0 + dy))       # overlaps the layer below, no shared faces
+        parts.append(prism_y(layer, -y0 - dy, -y0 + 0.01))
+    frame = mf.Manifold.batch_boolean(parts, mf.OpType.Add)
+    t = to_trimesh(frame)
+    u = t.vertices.copy()
+    u[:, 1] -= np.sign(u[:, 1]) * (w - (HALF_WIDTH_80 - (u[:, 2] + 80) * TAPER))
+    return trimesh.Trimesh(u, t.faces, process=False)
 
 
 def remove_old_holder(body):
@@ -164,10 +224,10 @@ def new_holder():
     # extrude to a constant width with rounded side edges
     w = 48.0
     parts = [prism_y(outline, -(w - EDGE_R), w - EDGE_R)]
-    steps = 14
+    steps = RIM_STEPS
     dy = EDGE_R / steps
     for k in range(steps):
-        inset = EDGE_R - np.sqrt(EDGE_R ** 2 - ((k + 0.5) * dy) ** 2)
+        inset = rim_inset(EDGE_R - (k + 0.5) * dy)
         layer = outline.buffer(-inset, quad_segs=24)
         y0 = w - EDGE_R + k * dy
         parts.append(prism_y(layer, y0, y0 + dy))
@@ -207,7 +267,7 @@ def new_holder():
     ledge = Polygon([at(0.05, -30), at(40, -30), at(40, 10), at(0.05, 10)])
     holder -= prism_y(ledge, -CABLE_HALF - 0.02, CABLE_HALF + 0.02)
     for k in range(steps):
-        inset = EDGE_R - np.sqrt(EDGE_R ** 2 - (EDGE_R - (k + 0.5) * dy) ** 2)
+        inset = rim_inset((k + 0.5) * dy)
         if inset < 0.03:       # too thin to print, would only leave slivers
             continue
         # nested cuts (each reaches back into the open middle), so no two of
@@ -316,7 +376,7 @@ def tapered_prism_y(shape):
 def main():
     body = load_source()
     # the slot ends are redrawn first: their fills would otherwise close the cable tunnel again
-    model = clean_slot_ends(remove_old_holder(body))
+    model = clean_slot_ends(remove_old_holder(frame_rim(body)))
     model = model - back_hole() + new_holder()
     model = wedge_bottom(model)
 
