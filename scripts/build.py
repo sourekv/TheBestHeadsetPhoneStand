@@ -29,7 +29,8 @@ SLOT = 5.0           # slot width (the frame has 8)
 TOP_HOLE = (-5.0, -19.0)  # triangle in the top of the holder: apex and base height
 TOP_HOLE_R = 2.0     # its corner radius
 SHIFT = 4.0          # holder moved forward (+X), so the rounded inner corner of the frame stays whole behind it
-EDGE_R = 3.0         # rounding of the side edges
+EDGE_R = 2.0         # rounding of the side edges
+SOURCE_RIM = 3.0     # rounding of the side edges in Helg's frame
 RIM_STEPS = 64       # layers that approximate the rounding of the holder (finer than the print layers)
 FRAME_RIM_STEPS = 37 # same for the frame; a different count, so the layer planes of both never coincide
 WEDGE_RIM_STEPS = 53 # and once more for the bottom of the wedge gap
@@ -126,7 +127,7 @@ def frame_rim(body):
     v = flat.vertices.copy()
     v[:, 1] += np.sign(v[:, 1]) * (w - (HALF_WIDTH_80 - (v[:, 2] + 80) * TAPER))
     flat.vertices = v
-    sec = flat.section(plane_origin=[0, w - EDGE_R - 0.3, 0], plane_normal=[0, 1, 0])
+    sec = flat.section(plane_origin=[0, w - SOURCE_RIM - 0.3, 0], plane_normal=[0, 1, 0])
     rings = []
     for e in sec.entities:
         pts = sec.vertices[e.points][:, [0, 2]]
@@ -264,21 +265,9 @@ def new_holder():
     behind = Polygon([(rest(-110) - 60, -110), (rest(-110) + 0.5, -110),
                       (rest(-40) + 0.5, -40), (rest(-40) - 60, -40)])
     holder -= prism_x(passage, 14, 75) ^ prism_y(behind, -60, 60)
-    # straight through the ledge and the lip, with edges rounded like the outer sides
+    # straight through the ledge and the lip, with sharp edges like the openings in the legs
     ledge = Polygon([at(0.05, -30), at(40, -30), at(40, 10), at(0.05, 10)])
-    holder -= prism_y(ledge, -CABLE_HALF - 0.02, CABLE_HALF + 0.02)
-    for k in range(steps):
-        inset = rim_inset((k + 0.5) * dy)
-        if inset < 0.03:       # too thin to print, would only leave slivers
-            continue
-        # nested cuts (each reaches back into the open middle), so no two of
-        # them meet face to face and leave paper-thin walls behind
-        u0 = 0.3 + 0.02 * k
-        rim = Polygon([at(u0, -30), at(40, -30), at(40, 10), at(u0, 10)])
-        rim = rim.difference(outline.buffer(-inset, quad_segs=24))
-        y0, y1 = CABLE_HALF - 0.5 - 0.002 * k, CABLE_HALF + (k + 1) * dy
-        holder -= prism_y(rim, y0, y1)
-        holder -= prism_y(rim, -y1, -y0)
+    holder -= prism_y(ledge, -CABLE_HALF, CABLE_HALF)      # same plane as in the legs, one flat wall
     return holder.translate([SHIFT, 0, 0])
 
 
