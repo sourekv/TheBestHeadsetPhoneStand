@@ -32,6 +32,7 @@ SHIFT = 4.0          # holder moved forward (+X), so the rounded inner corner of
 EDGE_R = 3.0         # rounding of the side edges
 RIM_STEPS = 64       # layers that approximate the rounding of the holder (finer than the print layers)
 FRAME_RIM_STEPS = 37 # same for the frame; a different count, so the layer planes of both never coincide
+WEDGE_RIM_STEPS = 53 # and once more for the bottom of the wedge gap
 CHAMFER_D = EDGE_R * (1 - np.cos(np.radians(45)))   # the rounding starts with a 45 degree slope at the bed
 CORNER_R = 3.0       # fillet in the inner corners of the profile
 LEAN = 0.354         # dx/dz of the phone rest, same as the original
@@ -333,7 +334,9 @@ def wedge_bottom(model):
     Both walls run straight down and meet the top of the base in one circle that touches them
     (it is tangent to both lines, lowest point on the top of the base). The original frame wall
     bulged out 0.5 mm below the point where its own rounding starts, which showed as a kink at
-    the touch point, so the corner is cut back to the straight line first.
+    the touch point, so the corner is cut back to the straight line first. The rounded side
+    edges then follow this opening: the rims of the frame and of the holder used to meet in
+    a point below it, which showed as a step.
     """
     k1, x1 = 0.1818, -36.49          # upright inner face:   x = x1 + k1 (z + 80)
     k2, x2 = LEAN, -28.47 + SHIFT    # back face of the leg: x = x2 + k2 (z + 80), measured -24.47 at z=-80
@@ -360,7 +363,23 @@ def wedge_bottom(model):
     b = (x2 - eps + k2 * (top + 80), top)
     void = unary_union([Point(tuple(c)).buffer(r, quad_segs=48),
                         Polygon([(t1[0] + eps, t1[1]), a, b, (t2[0] - eps, t2[1]), tuple(c)])])
-    return model - prism_y(void, -60, 60)
+    model = model - prism_y(void, -60, 60)
+
+    w = 48.0
+    dy = EDGE_R / WEDGE_RIM_STEPS
+    cuts = []
+    for k in range(WEDGE_RIM_STEPS):
+        inset = rim_inset(EDGE_R - (k + 0.5) * dy)
+        if inset < 0.03:
+            continue
+        rim = void.buffer(inset, quad_segs=48)
+        y0 = w - EDGE_R + k * dy
+        cuts.append(prism_y(rim, y0, 70))       # nested: every layer reaches out past the side
+        cuts.append(prism_y(rim, -70, -y0))
+    t = to_trimesh(mf.Manifold.batch_boolean(cuts, mf.OpType.Add))
+    v = t.vertices.copy()
+    v[:, 1] -= np.sign(v[:, 1]) * (w - (HALF_WIDTH_80 - (v[:, 2] + 80) * TAPER))
+    return model - to_manifold(trimesh.Trimesh(v, t.faces, process=False))
 
 
 def tapered_prism_y(shape):
